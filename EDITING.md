@@ -220,6 +220,16 @@ file names; the build picks them up automatically:
 | `headshot.jpg` (or `.png`/`.webp`/…) | landing-page headshot (≈4:5 portrait) |
 | `about.jpg` (or other image extension) | the second photo in the About section |
 | `favicon.svg` (or `.ico`/`.png`) | browser-tab icon — used automatically on every page |
+| `favicon.ico`, `favicon-96x96.png`, `apple-touch-icon.png` | full icon set: legacy multi-size ICO (Windows/tabs), 96px PNG, iOS home-screen tile (white mark on cream) |
+| `logo.svg` (or other image extension) | small mark shown before the "2π" wordmark in the nav |
+
+**Favicons:** `favicon.svg` is the theme-aware one — it embeds your mark
+with a `prefers-color-scheme` rule, so it renders black in light browser
+themes and white in dark ones (Chrome/Firefox/Edge). Safari ignores SVG
+favicons, so it (and Windows) fall back to `favicon.ico` / the 96px PNG,
+which use the black mark. The `apple-touch-icon` is a cream tile with
+the black mark for iOS home screens. Regenerating any of these: the
+`.ico` embeds 16/32/48/64px renderings of `black.png`.
 | `logo.svg` (or other image extension) | small mark shown before the "2π" wordmark in the nav |
 
 **Favicons:** SVG is recommended (it scales); if you provide a `.png`,

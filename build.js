@@ -122,12 +122,14 @@ function findAsset(stem, exts) {
 /* favicon: prefers favicon.svg, then .ico, then .png */
 function faviconLinks(root) {
   const links = [];
+  if (fs.existsSync(path.join(SITE, "assets", "favicon.ico")))
+    links.push(`<link rel="icon" href="${root}assets/favicon.ico" sizes="48x48 32x32 16x16">`);
+  if (fs.existsSync(path.join(SITE, "assets", "favicon-96x96.png")))
+    links.push(`<link rel="icon" type="image/png" sizes="96x96" href="${root}assets/favicon-96x96.png">`);
   if (fs.existsSync(path.join(SITE, "assets", "favicon.svg")))
     links.push(`<link rel="icon" type="image/svg+xml" href="${root}assets/favicon.svg">`);
-  if (fs.existsSync(path.join(SITE, "assets", "favicon.ico")))
-    links.push(`<link rel="icon" href="${root}assets/favicon.ico" sizes="any">`);
-  if (fs.existsSync(path.join(SITE, "assets", "favicon.png")))
-    links.push(`<link rel="icon" type="image/png" href="${root}assets/favicon.png">`);
+  if (fs.existsSync(path.join(SITE, "assets", "apple-touch-icon.png")))
+    links.push(`<link rel="apple-touch-icon" sizes="180x180" href="${root}assets/apple-touch-icon.png">`);
   return links.length ? "\n" + links.join("\n") : "";
 }
 
