@@ -241,6 +241,33 @@ function fallbackExcerpt(body) {
 
 /* ── page assembly ───────────────────────────────────────────── */
 
+/* ── SEO helpers ── */
+function escAttr(s) { return esc(String(s == null ? "" : s)); }
+
+function seoImage() {
+  return findPhoto("headshot") || (fs.existsSync(path.join(SITE, "assets", "logo.png")) ? "logo.png" : null);
+}
+
+function seoHead(site, opts) {
+  const site_url = (site.fm.site_url || "").replace(/\/+$/, "");
+  if (!site_url) return "";
+  const canonical = site_url + (opts.path || "/");
+  const imgFile = seoImage();
+  const img = imgFile ? site_url + "/assets/" + imgFile : "";
+  let h = `  <link rel="canonical" href="${escAttr(canonical)}">\n` +
+    `  <meta property="og:site_name" content="2π Coaching">\n` +
+    `  <meta property="og:title" content="${escAttr(opts.ogTitle)}">\n` +
+    `  <meta property="og:description" content="${escAttr(opts.ogDescription)}">\n` +
+    `  <meta property="og:type" content="${opts.ogType}">\n` +
+    `  <meta property="og:url" content="${escAttr(canonical)}">` +
+    (img ? `\n  <meta property="og:image" content="${escAttr(img)}">\n  <meta name="twitter:card" content="summary_large_image">`
+         : `\n  <meta name="twitter:card" content="summary">`) +
+    `\n  <meta name="twitter:title" content="${escAttr(opts.ogTitle)}">\n` +
+    `  <meta name="twitter:description" content="${escAttr(opts.ogDescription)}">`;
+  if (opts.jsonld) h += `\n  <script type="application/ld+json">${JSON.stringify(opts.jsonld)}</script>`;
+  return "\n" + h;
+}
+
 function replaceTokens(template, map, root) {
   const full = { ...map, FAVICON_LINKS: faviconLinks(root), LOGO: logoHtml(root) };
   return template.replace(/\{\{([A-Z0-9_]+)\}\}/g, (all, key) =>
@@ -340,6 +367,22 @@ function main() {
     CALL_NOTE: esc(call.fm.note),
     CALL_CTA: esc(call.fm.cta_label),
     SCHEDULE_URL: esc(site.fm.schedule_url || "#"),
+    SEO_HEAD: seoHead(site, {
+      path: "/",
+      ogTitle: "2\u03c0 Coaching \u00b7 Phil Rogers, Organizational Leadership Coach",
+      ogDescription: esc(home.fm.lede),
+      ogType: "website",
+      jsonld: {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "2\u03c0 Coaching",
+        "description": "Organizational leadership coaching for technical leaders",
+        "url": (site.fm.site_url || "").replace(/\/+$/, "") + "/",
+        "email": site.fm.email,
+        "founder": { "@type": "Person", "name": "Phil Rogers", "jobTitle": "Organizational Leadership Coach" },
+        "areaServed": "Northern Virginia and Washington, DC",
+      },
+    }),
   });
   write(path.join(OUT, "index.html"), homeHtml);
 
@@ -351,6 +394,12 @@ function main() {
     JOURNAL_TITLE: esc(journalPreview.fm.title),
     JOURNAL_SUB: esc(journalPreview.fm.sub),
     ENTRIES_HTML: entriesHtml(posts, "../"),
+    SEO_HEAD: seoHead(site, {
+      path: "/journal/",
+      ogTitle: "Field Notes \u00b7 2\u03c0 Coaching",
+      ogDescription: esc(journalPreview.fm.sub),
+      ogType: "website",
+    }),
   }));
 
   /* ── individual posts (essay + note; link posts have no local page) ── */
@@ -363,8 +412,23 @@ function main() {
       ...navMap("../../", site),
       POST_TITLE: esc(p.fm.title),
       POST_META: metaParts.join(" &middot; "),
-      POST_EXCERPT: esc(p.fm.excerpt || ""),
+      POST_META_EXCERPT: esc(p.fm.excerpt || ""),
       POST_BODY: md(p.body),
+      SEO_HEAD: seoHead(site, {
+        path: "/journal/" + p.slug + "/",
+        ogTitle: esc(p.fm.title),
+        ogDescription: esc(p.fm.excerpt || ""),
+        ogType: "article",
+        jsonld: {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "headline": esc(p.fm.title),
+          "description": esc(p.fm.excerpt || ""),
+          "datePublished": String(p.fm.date || ""),
+          "author": { "@type": "Person", "name": "Phil Rogers" },
+          "publisher": { "@type": "Organization", "name": "2\u03c0 Coaching" },
+        },
+      }),
     }));
   });
 
@@ -383,6 +447,26 @@ function main() {
     if (domain) fs.writeFileSync(path.join(OUT, "CNAME"), domain + "\n");
     console.log("custom domain:", domain || "(domain.txt empty)");
   }
+  /* ── sitemap.xml + robots.txt ── */
+  const site_url = (site.fm.site_url || "").replace(/\/+$/, "");
+  if (site_url) {
+    const today = new Date().toISOString().slice(0, 10);
+    const urls = [
+      [site_url + "/", today],
+      [site_url + "/journal/", today],
+    ].concat(posts.map(p => [site_url + "/journal/" + p.slug + "/", String(p.fm.date || today)]));
+    const sm =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      urls.map(([loc, lm]) =>
+        `  <url><loc>${loc}</loc><lastmod>${lm}</lastmod><changefreq>monthly</changefreq></url>`
+      ).join("\n") + "\n</urlset>\n";
+    fs.writeFileSync(path.join(OUT, "sitemap.xml"), sm);
+    fs.writeFileSync(path.join(OUT, "robots.txt"),
+      `User-agent: *\nAllow: /\n\nSitemap: ${site_url}/sitemap.xml\n`);
+    console.log("sitemap.xml + robots.txt → docs/ (" + urls.length + " urls)");
+  }
+
   console.log("copied style.css, script.js, assets/ → docs/");
   console.log(`\nBuilt ${posts.length} journal post(s). Done.`);
 }
