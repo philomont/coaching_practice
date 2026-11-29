@@ -466,6 +466,8 @@ function main() {
     fs.writeFileSync(path.join(OUT, "sitemap.xml"), sm);
     fs.writeFileSync(path.join(OUT, "robots.txt"),
       `User-agent: *\nAllow: /\n\nSitemap: ${site_url}/sitemap.xml\n`);
+    if (fs.existsSync(path.join(SITE, "assets", "favicon.ico")))
+      fs.copyFileSync(path.join(SITE, "assets", "favicon.ico"), path.join(OUT, "favicon.ico"));
     console.log("sitemap.xml + robots.txt → docs/ (" + urls.length + " urls)");
   }
 
