@@ -84,6 +84,27 @@ publishes to GitHub Pages: **https://philomont.github.io/coaching_practice/**
 The build uses only relative links, so it also works if you later serve
 the site from a different Pages path.
 
+## Getting discovered (SEO)
+
+The build ships the mechanical SEO: canonical URLs, Open Graph +
+Twitter cards (link previews), JSON-LD structured data
+(`ProfessionalService` on the home page, `Article` on each post),
+`sitemap.xml` and `robots.txt`. Two things remain manual:
+
+1. **Google Search Console** (search.google.com/search-console):
+   verify `2picoaching.com` — with Cloudflare DNS this is easiest via
+   the *Domain* property type and a TXT record (Google gives you the
+   value; add it as a TXT record in Cloudflare DNS, DNS only) — then
+   submit `https://2picoaching.com/sitemap.xml` as a sitemap. This is
+   the single highest-leverage step: it tells Google the site exists.
+2. **Content** — regular Field Notes posts are what actually rank;
+   write about the transitions your clients search for.
+
+Also worth considering once reviews settle: a **Google Business
+Profile** for the Northern Virginia / DC practice area — for a
+service business with a local angle, that often surfaces before any
+website result.
+
 ## Custom domain setup (Cloudflare)
 
 Once you have a domain on Cloudflare:
