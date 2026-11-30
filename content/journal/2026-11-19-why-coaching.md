@@ -15,14 +15,17 @@ usually only be expressed as a humble-brag.
 
 In reality, none of our successes belong solely to us. No matter how
 much you pull up on those bootstraps, someone had to help you into
-those boots in the first place. We use our imagination to abstract away
-uncontrolled variables, but our world, the one we keep trying to
-improve by solving one problem after another, is still filled with
-people who are unpredictable, self-conscious, and worthy of our
-effort. I have had many trusted mentors, coaches, and teachers, and I
-wouldn't be who I am today without their investment in my growth. All
-of my accomplishments are shared with them. Knowing that doesn't make
-my achievements feel any less significant; instead, it makes them feel
+those boots in the first place. That goes even for the most brilliant
+among us.
+
+Deep thinkers use their imagination to abstract away uncontrolled
+variables, but our world, the one we keep trying to improve by solving
+one problem after another, is still filled with people who are
+unpredictable, self-conscious, and worthy of our effort. I have had
+many trusted mentors, coaches, and teachers, and I wouldn’t be who I
+am today without their investment in my growth. All of my
+accomplishments are shared with them. Knowing that doesn’t make my
+achievements feel any less significant; instead, it makes them feel
 even bigger because they have value beyond what I alone can place on
 them.
 
