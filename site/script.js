@@ -168,9 +168,10 @@
     })();
 
     function visibleCount() {
-      if (window.matchMedia("(max-width: 640px)").matches) return 1;
-      if (window.matchMedia("(max-width: 960px)").matches) return 2;
-      return 3;
+      let v = 3;
+      if (window.matchMedia("(max-width: 960px)").matches) v = 2;
+      if (window.matchMedia("(max-width: 640px)").matches) v = 1;
+      return Math.min(v, cards.length);
     }
 
     function layout() {
@@ -201,12 +202,14 @@
     /* wrap virtual slots back to the opposite edge: both the old and new
        parking spots are fully outside the clip, so this is never visible */
     function normalize() {
-      /* bounds must hold every card: the window plus one parked slot on
-         each side, with room to spare as the deck grows */
+      /* bounds scale with the deck: every card gets a distinct off-screen
+         parking slot (min two each side), so the window always fills and
+         nothing ever overlaps — no matter how many testimonials exist */
+      const pad = Math.max(2, cards.length - vis);
       cards.forEach(c => {
         let p = pos.get(c);
-        while (p < offset - 2) p += cards.length;
-        while (p > offset + vis + 1) p -= cards.length;
+        while (p < offset - pad) p += cards.length;
+        while (p > offset + vis - 1 + pad) p -= cards.length;
         pos.set(c, p);
       });
     }
