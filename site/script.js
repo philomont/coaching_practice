@@ -215,7 +215,7 @@
     }
 
     function shift(dir) {
-      if (animating) return;
+      if (animating || cards.length <= vis) return;  /* nothing to advance */
       animating = true;
       const from = offset, to = from + dir;
 
