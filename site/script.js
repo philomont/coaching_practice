@@ -201,10 +201,12 @@
     /* wrap virtual slots back to the opposite edge: both the old and new
        parking spots are fully outside the clip, so this is never visible */
     function normalize() {
+      /* bounds must hold every card: the window plus one parked slot on
+         each side, with room to spare as the deck grows */
       cards.forEach(c => {
         let p = pos.get(c);
-        while (p < offset - 1) p += cards.length;
-        while (p > offset + vis) p -= cards.length;
+        while (p < offset - 2) p += cards.length;
+        while (p > offset + vis + 1) p -= cards.length;
         pos.set(c, p);
       });
     }
