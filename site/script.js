@@ -1,8 +1,9 @@
-/* SOUTHWEST 5 — "CLEAN"
+/* 2π COACHING — site script
    1. Reveal sections on scroll.
-   2. Horizontal parallax: faded/background scenery moves slower,
-      darker/lower scenery moves faster, as the user scrolls down.
-   3. Honors prefers-reduced-motion. */
+   2. Horizontal parallax: canyon scenery slides slower than the page.
+   3. Testimonial carousel: virtual-strip slide (see section 4), driven
+      by an animated offset with an edge-fade void.
+   4. Honors prefers-reduced-motion. */
 
 (function () {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
