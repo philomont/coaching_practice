@@ -138,46 +138,44 @@
     });
   }
 
-  /* ── 4. testimonial carousel — virtual-strip slide ──
-     Cards keep fixed virtual slots on an endless strip; a single offset
-     slides the strip one card per click. The entering/exiting cards are
-     the two parked flush with the clip edges, so every slide moves the
-     whole strip exactly one step: one card leaves, one arrives, same
-     speed, same easing, no reordering, no snapping — ever. */
+  /* ── 4. testimonial carousel — continuous loop ──
+     Cards sit in a fixed circular order. A single continuous offset
+     slides the whole ring; each card's x = (slot - offset) * step, and
+     slots are wrapped into the range [offset-1, offset+N+1) after every
+     slide. The ring is infinite in feel: slot+1 is ALWAYS the next card
+     in the loop, so cards enter from the right and exit left (or the
+     mirror) forever, without end, without reordering. */
   const storiesTrack = document.getElementById("storiesTrack");
   if (storiesTrack) {
     const cards = Array.from(storiesTrack.children);
-    const pos = new Map();      /* card -> virtual slot (integers) */
-    let offset = 0;             /* integer at rest, eased during a slide */
-    let slotW = 0, stepPx = 0;  /* card width / card width + gap */
-    let vis = 3, padX = 0;      /* visible count / side inset (= gap) */
+    const N = cards.length;
+
+    /* shuffle the loop order once per page load */
+    const order = cards.slice();
+    for (let i = N - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    /* slot[k] = virtual index of the k-th card in loop order */
+    const slot = new Map();           /* card -> slot, always in [offset-1, offset+N+1) */
+    order.forEach((c, k) => slot.set(c, k));
+
+    let offset = 0;                   /* continuous, card units */
+    let slotW = 0, stepPx = 0, padX = 0;
+    let vis = 3;
     let measuredAtWidth = 0;
     let animating = false;
-
-    /* shuffle: window takes three random cards; the other two park
-       flush-left and flush-right, fully outside the clip */
-    (function shuffle() {
-      const idx = cards.map((_, i) => i);
-      for (let i = idx.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [idx[i], idx[j]] = [idx[j], idx[i]];
-      }
-      idx.forEach((ci, slot) => {
-        const p = slot < 3 ? slot : (slot === 3 ? 3 : -1);
-        pos.set(cards[ci], p);   /* 0,1,2 visible · 3 flush-right · -1 flush-left */
-      });
-    })();
 
     function visibleCount() {
       let v = 3;
       if (window.matchMedia("(max-width: 960px)").matches) v = 2;
       if (window.matchMedia("(max-width: 640px)").matches) v = 1;
-      return Math.min(v, cards.length);
+      return Math.min(v, N);
     }
 
     function layout() {
       const w = storiesTrack.clientWidth;
-      if (w === measuredAtWidth && slotW) { applyPositions(); return; }
+      if (w === measuredAtWidth && slotW) { apply(); return; }
       measuredAtWidth = w;
       vis = visibleCount();
       padX = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2;
@@ -190,46 +188,48 @@
       const cs = getComputedStyle(storiesTrack);
       storiesTrack.style.height =
         (max + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + "px";
-      applyPositions();
+      apply();
     }
 
-    function applyPositions() {
-      cards.forEach(c => {
-        const x = padX + (pos.get(c) - offset) * stepPx;
+    /* wrap each card's slot into [offset-1, offset+N+1): every card
+       owns a unique integer there; the wrap lands fully off-screen */
+    function normalize() {
+      order.forEach(c => {
+        let p = slot.get(c);
+        p = p - Math.floor((p - (offset - 1)) / N) * N;
+        slot.set(c, p);
+      });
+    }
+
+    function apply() {
+      order.forEach(c => {
+        const x = padX + (slot.get(c) - offset) * stepPx;
         c.style.transform = "translateX(" + x + "px)";
       });
     }
 
-    /* wrap virtual slots back to the opposite edge: both the old and new
-       parking spots are fully outside the clip, so this is never visible */
-    function normalize() {
-      /* bounds scale with the deck: every card gets a distinct off-screen
-         parking slot (min two each side), so the window always fills and
-         nothing ever overlaps — no matter how many testimonials exist */
-      const pad = Math.max(2, cards.length - vis);
-      cards.forEach(c => {
-        let p = pos.get(c);
-        while (p < offset - pad) p += cards.length;
-        while (p > offset + vis - 1 + pad) p -= cards.length;
-        pos.set(c, p);
-      });
-    }
-
     function shift(dir) {
-      if (animating || cards.length <= vis) return;  /* nothing to advance */
+      if (animating || N <= vis) return;
       animating = true;
-      const from = offset, to = from + dir;
+      storiesTrack.classList.add("is-animating");
+      const from = offset, to = offset + dir;
 
-      const done = () => { offset = to; normalize(); animating = false; };
+      const done = () => {
+        offset = to;
+        normalize();
+        apply();
+        storiesTrack.classList.remove("is-animating");
+        animating = false;
+      };
 
-      if (reduced) { done(); applyPositions(); return; }
+      if (reduced) { done(); return; }
 
       const dur = 450, t0 = performance.now();
       const ease = t => 1 - Math.pow(1 - t, 3);
       (function frame(now) {
         const t = Math.min(1, (now - t0) / dur);
         offset = from + (to - from) * ease(t);
-        applyPositions();
+        apply();
         if (t < 1) requestAnimationFrame(frame);
         else done();
       })(t0);
@@ -239,13 +239,13 @@
       ?.addEventListener("click", () => shift(-1));
     storiesTrack.parentElement.querySelector(".t-next")
       ?.addEventListener("click", () => shift(1));
-    window.matchMedia("(max-width: 960px)").addEventListener?.("change", () => { layout(); normalize(); });
-    window.matchMedia("(max-width: 640px)").addEventListener?.("change", () => { layout(); normalize(); });
+    window.matchMedia("(max-width: 960px)").addEventListener?.("change", () => { layout(); });
+    window.matchMedia("(max-width: 640px)").addEventListener?.("change", () => { layout(); });
     window.addEventListener("resize", () => {
-      if (storiesTrack.clientWidth !== measuredAtWidth) { layout(); normalize(); }
+      if (storiesTrack.clientWidth !== measuredAtWidth) layout();
     });
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { layout(); normalize(); });
+      document.fonts.ready.then(() => layout());
     }
 
     layout();
