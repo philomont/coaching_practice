@@ -1,7 +1,7 @@
 ---
 station: 01
 title: About Phil
-sub: a partner for the leadership work that matters to you
+sub: a partner for the work that matters to you
 pull_quote: “I don’t generate you a plan. We communicate on what matters to you, and then build the next step together.”
 photo_caption: photo: you, at home in the field
 ---
@@ -16,11 +16,11 @@ and leadership. My professional success happened because of
 compassionate coaches. What I’ve learned is that the best coaching
 happens with one-to-one engagement and an investment of time.
 
-Today I work with leaders and professionals:
-understanding your values, structuring your goals, and
-iterating with you on verifiable steps that bring your leadership
-objectives to life. This pragmatic approach uses the resources
-at your disposal.
+Today I work with analytically minded people at many stages of
+the path: understanding your values, structuring your goals, and
+iterating with you on verifiable steps that overcome hurdles and
+bring your objectives to life. This pragmatic approach uses the
+resources at your disposal.
 
 I came to coaching from the physical sciences, and from my work in data science,
 and that background shapes how I work. I’m comfortable with evidence, models, and the
@@ -33,13 +33,13 @@ technical organization to find value in this approach.
 
 A former boss once described my greatest strength plainly: coaching
 extremely technical people. That is the work I have done best across
-my organizations, and it matters more now than ever. As AI
-accelerates organizations and lifts deeply technical people into
-leadership, more leaders arrive in their seats the way I did:
-expert in the technology, still growing into the leadership. That is
-exactly the coaching I do best.
+my organizations, and it matters more now than ever. Fields built on
+analysis keep accelerating, lifting deeply technical people into new
+stages: first jobs, new directions, first leadership roles. More of
+them arrive the way I did: expert in the work, still growing into
+what comes next. That is exactly the coaching I do best.
 
-Alongside leadership coaching, I’ve led professional teams of my own, and
+Alongside coaching, I’ve led professional teams of my own, and
 I’ve spent years on the water coaching paddling teams. Helping people
 achieve their goals has been one of life’s most rewarding experiences, and my hope is
-that you find leadership to be the same for you.
+that you find the same for yourself.
