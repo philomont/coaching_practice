@@ -179,7 +179,7 @@ function stepsHtml() {
       <span class="step-num">${i + 1}</span>
       <div>
         <h3>${esc(it.fm.title || "")}</h3>
-        <p>${md(it.body)}</p>
+        <p>${inline(it.body.trim())}</p>
       </div>
     </article>`;
   }).join("\n    ");
@@ -189,9 +189,11 @@ function formatsHtml() {
   const delays = ["", " delay-1", " delay-2", " delay-3"];
   return collect(path.join(CONTENT, "formats")).map((it, i) => {
     const d = delays[i % delays.length];
-    return `<article class="format reveal${d}">
+    const audience = it.fm.audience
+      ? `\n      <p class="format-audience">${esc(it.fm.audience)}</p>` : "";
+    return `<article class="format reveal${d}">${audience}
       <h3>${esc(it.fm.title || "")}</h3>
-      <p>${md(it.body)}</p>
+      <p>${inline(it.body.trim())}</p>
     </article>`;
   }).join("\n    ");
 }
