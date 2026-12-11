@@ -138,6 +138,21 @@
     });
   }
 
+  /* ── 3.5 hero word cycler: team / self / community ── */
+  const cycleWord = document.getElementById("cycleWord");
+  if (cycleWord && !reduced) {
+    const words = ["team", "self", "community"];
+    let wi = 0;
+    setInterval(() => {
+      cycleWord.classList.add("is-fading");
+      setTimeout(() => {
+        wi = (wi + 1) % words.length;
+        cycleWord.textContent = words[wi];
+        cycleWord.classList.remove("is-fading");
+      }, 400);
+    }, 2600);
+  }
+
   /* ── 4. testimonial carousel — continuous loop ──
      Cards sit in a fixed circular order. A single continuous offset
      slides the whole ring; each card's x = (slot - offset) * step, and

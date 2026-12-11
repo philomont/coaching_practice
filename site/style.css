@@ -490,3 +490,11 @@ footer p + p { margin-top: .35rem; }
   margin-bottom: 1rem;
 }
 .format h3 { margin-bottom: .6rem; }
+
+/* ── hero word cycler: team / self / community ── */
+.cycle-word {
+  display: inline-block;
+  min-width: 5.2em;                 /* reserve room for the longest word */
+  transition: opacity .4s ease;
+}
+.cycle-word.is-fading { opacity: 0; }

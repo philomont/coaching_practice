@@ -189,9 +189,7 @@ function formatsHtml() {
   const delays = ["", " delay-1", " delay-2", " delay-3"];
   return collect(path.join(CONTENT, "formats")).map((it, i) => {
     const d = delays[i % delays.length];
-    const audience = it.fm.audience
-      ? `\n      <p class="format-audience">${esc(it.fm.audience)}</p>` : "";
-    return `<article class="format reveal${d}">${audience}
+    return `<article class="format reveal${d}">
       <h3>${esc(it.fm.title || "")}</h3>
       <p>${inline(it.body.trim())}</p>
     </article>`;
