@@ -138,17 +138,25 @@
     });
   }
 
-  /* ── 3.5 hero word cycler: team / self / community ── */
+  /* ── 3.5 hero word cycler: team / yourself / your community ──
+     The animated part starts right of the "r" in "your": the cycled word
+     begins with a non-breaking space so "your" + "self" renders as
+     "yourself". The period animates with the word: it fades out, then
+     reappears tucked against the new word's right edge. */
   const cycleWord = document.getElementById("cycleWord");
-  if (cycleWord && !reduced) {
-    const words = ["team", "self", "community"];
+  const cyclePeriod = document.getElementById("cyclePeriod");
+  if (cycleWord && cyclePeriod && !reduced) {
+    /* each entry: the space-separated suffix that follows "your" */
+    const words = ["\u00a0team", "\u00a0self", "\u00a0community"];
     let wi = 0;
     setInterval(() => {
       cycleWord.classList.add("is-fading");
+      cyclePeriod.classList.add("is-fading");
       setTimeout(() => {
         wi = (wi + 1) % words.length;
         cycleWord.textContent = words[wi];
         cycleWord.classList.remove("is-fading");
+        cyclePeriod.classList.remove("is-fading");
       }, 400);
     }, 2600);
   }
