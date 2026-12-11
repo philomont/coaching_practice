@@ -147,7 +147,7 @@
   const cyclePeriod = document.getElementById("cyclePeriod");
   if (cycleWord && cyclePeriod && !reduced) {
     /* each entry: the space-separated suffix that follows "your" */
-    const words = ["\u00a0team", "\u00a0self", "\u00a0community"];
+    const words = ["\u00a0team", "self", "\u00a0community"];
     let wi = 0;
     setInterval(() => {
       cycleWord.classList.add("is-fading");
